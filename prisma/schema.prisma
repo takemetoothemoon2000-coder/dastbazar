@@ -1,0 +1,165 @@
+// این فایل ساختار دیتابیس رو تعریف می‌کنه.
+// دیتابیس: PostgreSQL (آدرس اتصال در DATABASE_URL)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  id             Int      @id @default(autoincrement())
+  name           String
+  description    String
+  price          Int      // وقتی negotiable=true هم همچنان یه عدد پایه ذخیره می‌شه (مثلاً برای سورت ارزان/گران)، ولی توی UI به‌جاش «قیمت توافقی» نشون داده می‌شه
+  negotiable     Boolean  @default(false) // قیمت توافقی
+  discountPrice  Int?
+  image          String   // عکس اصلی/جلد آگهی
+  images         String?  // عکس‌های اضافه، با کاما از هم جدا (مثلاً "/images/p2.jpg,/images/p3.jpg") — آپلود واقعی نداریم، خودت مسیر عکس‌ها رو می‌ذاری
+  category       String
+  city           String   @default("تهران") // شهر آگهی، برای فیلتر شهر
+  stock          Int?     // خالی/null یعنی فروشنده موجودی رو مشخص نکرده (نامحدود)، محدودیت تعداد اعمال نمی‌شه
+  freeShipping   Boolean  @default(false) // ارسال رایگان — برای فیلتر «فقط ارسال رایگان» توی فروشگاه
+  createdAt      DateTime @default(now())
+  // نکته: فیلد featured قبلاً اینجا بود (ویژه‌ی دستی)، حذف شد — الان «محصولات ویژه»
+  // صفحه اصلی خودکار از روی بیشترین فروش + بالاترین امتیاز محاسبه می‌شه (توی app/page.jsx)
+
+  orderItems     OrderItem[]
+  reviews        Review[]
+  favoritedBy    Favorite[]
+  customRequests CustomOrderRequest[]
+
+  seller         User?    @relation("SellerProducts", fields: [sellerId], references: [id])
+  sellerId       Int?     // آگهی به کدوم فروشنده تعلق داره؛ خالی یعنی محصول مدیریتی/قدیمی
+}
+
+model Category {
+  id   Int    @id @default(autoincrement())
+  name String @unique
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String   // هش‌شده با bcrypt ذخیره می‌شه، هیچ‌وقت متن ساده نیست
+  role      String   @default("BUYER") // BUYER | SELLER | ADMIN — هر کاربر می‌تونه هم بخره هم بفروشه، نقش فقط برای نمایش پنل مناسبه
+  phone     String?
+  city      String?
+  bio       String?
+  avatar    String?
+  experience String? // سابقه کار / رزومه کوتاه فروشنده، توی پروفایل عمومیش نشون داده می‌شه
+  verified  Boolean  @default(false) // نشان «فروشنده تأیید شده» — فقط ادمین می‌تونه فعالش کنه
+  createdAt DateTime @default(now())
+
+  orders         Order[]
+  products       Product[] @relation("SellerProducts")
+  reviewsWritten Review[]  @relation("ReviewAuthor")
+  reviewsGot     Review[]  @relation("ReviewTarget")
+  favorites      Favorite[]
+  following      Follow[]            @relation("FollowFollower") // فروشنده‌هایی که این کاربر دنبال می‌کنه
+  followedBy     Follow[]            @relation("FollowTarget")   // کسایی که این کاربر (به‌عنوان فروشنده) رو دنبال کردن
+  customRequestsSent     CustomOrderRequest[] @relation("CustomRequestBuyer")
+  customRequestsReceived CustomOrderRequest[] @relation("CustomRequestSeller")
+}
+
+// فالو کردن فروشنده — هر خریدار یه فروشنده رو فقط یه‌بار می‌تونه دنبال کنه
+model Follow {
+  id         Int      @id @default(autoincrement())
+  createdAt  DateTime @default(now())
+
+  follower   User     @relation("FollowFollower", fields: [followerId], references: [id])
+  followerId Int
+  target     User     @relation("FollowTarget", fields: [targetId], references: [id])
+  targetId   Int
+
+  @@unique([followerId, targetId])
+}
+
+// درخواست سفارش اختصاصی/سفارشی — خریدار قبل از خرید از فروشنده می‌خواد یه نسخه‌ی سفارشی (رنگ/سایز/حکاکی و...) براش بسازه
+model CustomOrderRequest {
+  id         Int      @id @default(autoincrement())
+  message    String   // توضیح خریدار از چیزی که می‌خواد (مثلاً رنگ، سایز، حکاکی اسم)
+  status     String   @default("در انتظار پاسخ") // در انتظار پاسخ | پاسخ داده شد | رد شد
+  createdAt  DateTime @default(now())
+
+  product    Product  @relation(fields: [productId], references: [id])
+  productId  Int
+
+  buyer      User     @relation("CustomRequestBuyer", fields: [buyerId], references: [id])
+  buyerId    Int
+
+  seller     User     @relation("CustomRequestSeller", fields: [sellerId], references: [id])
+  sellerId   Int
+}
+
+// نشان‌کردن محصول (علاقه‌مندی‌ها) — هر کاربر یه محصول رو فقط یه‌بار می‌تونه نشان کنه
+model Favorite {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id])
+  userId    Int
+  product   Product  @relation(fields: [productId], references: [id])
+  productId Int
+
+  @@unique([userId, productId])
+}
+
+model Review {
+  id         Int      @id @default(autoincrement())
+  rating     Int      // ۱ تا ۵
+  comment    String
+  createdAt  DateTime @default(now())
+
+  author     User     @relation("ReviewAuthor", fields: [authorId], references: [id])
+  authorId   Int
+
+  target     User     @relation("ReviewTarget", fields: [targetId], references: [id])
+  targetId   Int      // فروشنده‌ای که نظر براش ثبت می‌شه (همون sellerId محصول)
+
+  product    Product  @relation(fields: [productId], references: [id])
+  productId  Int      // نظر همیشه روی یه محصول مشخصه؛ سمت سرور چک می‌شه که author واقعاً همین محصول رو خریده باشه
+}
+
+model Order {
+  id         Int         @id @default(autoincrement())
+  totalPrice Int
+  status     String      @default("در حال بررسی") // در حال بررسی | پردازش شده | ارسال شده | لغو شده
+  createdAt  DateTime    @default(now())
+  paymentStatus String   @default("unpaid") // unpaid | paid | failed
+  authority  String?     @unique
+  refId      String?
+  paidAt     DateTime?
+  items      OrderItem[]
+
+  user       User?       @relation(fields: [userId], references: [id])
+  userId     Int?        // اگه کاربر لاگین نکرده باشه، خالی می‌مونه (سفارش مهمان)
+}
+
+model OrderItem {
+  id        Int     @id @default(autoincrement())
+  order     Order   @relation(fields: [orderId], references: [id])
+  orderId   Int
+  product   Product @relation(fields: [productId], references: [id])
+  productId Int
+  quantity  Int
+  price     Int
+  status    String  @default("در حال بررسی") // در حال بررسی | آماده‌سازی | ارسال شد | تحویل داده شد | لغو شد — فروشنده خودش این رو برای محصول خودش عوض می‌کنه
+}
+
+// جدول چت رزرو شده برای آینده — طبق خواسته‌ت فعلاً UI/API‌ای براش ساخته نشده،
+// فقط جاش توی دیتابیس هست که بعداً اضافه کردنش راحت باشه.
+model Message {
+  id         Int      @id @default(autoincrement())
+  text       String
+  createdAt  DateTime @default(now())
+  read       Boolean  @default(false)
+
+  senderId   Int
+  receiverId Int
+  productId  Int?
+}

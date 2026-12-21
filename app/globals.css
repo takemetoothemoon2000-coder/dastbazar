@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: "dana1";
+  src: url("/fonts/Dana-Bold.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "dana2";
+  src: url("/fonts/Dana-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+body {
+  font-family: "dana2", sans-serif;
+}
+
+/* اسکرول افقی بدون نمایش نوار اسکرول — فقط با موس/دست قابل کشیدنه (برای اسلایدر محصولات ویژه) */
+.no-scrollbar {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge قدیمی */
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none; /* Chrome/Safari */
+}
+
+/* اسلایدر دو دستگیره‌ای فیلتر قیمت (app/shop/page.jsx) —
+   خودِ ریل (track) نامرئیه، فقط دستگیره‌ی گرد قابل کلیک/کشیدنه،
+   رنگ خط پرشده رو یه div جدا (bg-brand-400) پشتش نشون می‌ده. */
+.range-thumb::-webkit-slider-runnable-track {
+  background: transparent;
+}
+.range-thumb::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #cc8a4a; /* brand-400 */
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  margin-top: 0;
+}
+.range-thumb::-moz-range-track {
+  background: transparent;
+}
+.range-thumb::-moz-range-thumb {
+  pointer-events: auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #cc8a4a;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
