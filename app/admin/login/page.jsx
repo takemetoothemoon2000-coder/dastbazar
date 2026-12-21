@@ -57,7 +57,7 @@ export default function AdminLoginPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@coffee.com"
+              placeholder="example@email.com"
               className="w-full h-11 px-4 rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-white outline-none focus:ring-2 focus:ring-brand-400"
             />
           </div>
@@ -81,9 +81,6 @@ export default function AdminLoginPage() {
           </button>
         </form>
 
-        <p className="text-xs text-stone-400 text-center mt-5">
-          پیش‌فرض: admin@coffee.com / admin123 (توی فایل .env قابل تغییره)
-        </p>
       </div>
     </main>
   );

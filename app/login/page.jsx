@@ -137,7 +137,7 @@ export default function LoginPage() {
                 required
                 value={loginEmail}
                 onChange={(e) => setLoginEmail(e.target.value)}
-                placeholder="test@example.com"
+                placeholder="example@email.com"
                 className="w-full h-11 px-4 rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-white outline-none focus:ring-2 focus:ring-brand-400"
               />
             </div>
@@ -170,9 +170,6 @@ export default function LoginPage() {
             >
               {loading ? "در حال ورود..." : "ورود"}
             </button>
-            <p className="text-xs text-stone-400 text-center">
-              کاربر تستی: test@example.com / 123456
-            </p>
           </form>
         ) : (
           <form onSubmit={handleRegister} className="space-y-4">
