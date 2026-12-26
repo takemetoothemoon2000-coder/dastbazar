@@ -85,8 +85,7 @@ export default function LoginPage() {
     <main className="container mx-auto px-4 pt-4 md:pt-40 pb-16 flex justify-center">
       <div className="w-full max-w-md bg-white dark:bg-stone-700 shadow-normal rounded-2xl p-6 md:p-10">
         <div className="flex justify-center items-center gap-x-2 mb-6">
-          <svg className="w-8 h-8 text-brand-400"><use href="#logo"></use></svg>
-          <svg className="w-24 h-8 text-brand-400"><use href="#logo-type"></use></svg>
+          <img src="/images/honaralogo3.png" alt="هنرا" className="h-20 w-24" />
         </div>
 
         <h1 className="font-dana-bold text-xl md:text-2xl text-stone-800 dark:text-white text-center mb-1.5">

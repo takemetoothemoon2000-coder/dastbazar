@@ -31,15 +31,13 @@ export default function Footer() {
 
         <div>
           <div className="text-stone-200 mb-4">در ارتباط باشیم</div>
-          <p className="text-sm mb-2">بلوار میرداماد، خیابان البرز، کوچه قبادیان، پلاک ۳۴</p>
+          <p className="text-sm mb-2">طراحی شده توسط زهرا رئیس عبداللهی</p>
           <p className="text-sm text-brand-400 mb-4">info@dastbazar.ir</p>
           <div className="flex gap-x-3">
-            <a href="#"  className="flex items-center">     
-            <p dir="ltr">
-              @tellegram
-              </p>
+            <a href="https://t.me/Zhrreisa" target="_blank" rel="noopener noreferrer" className="flex items-center hover:text-brand-400">
+              <span dir="ltr">@Zhrreisa</span>
             </a>
-            <a href="#" className="inline-flex items-center gap-x-2 border border-brand-400 rounded-xl text-brand-400 p-2 hover:bg-brand-400/80 hover:text-stone-700 transition-colors">
+            <a href="https://t.me/Zhrreisa" target="_blank" rel="noopener noreferrer" aria-label="تلگرام" className="inline-flex items-center gap-x-2 border border-brand-400 rounded-xl text-brand-400 p-2 hover:bg-brand-400/80 hover:text-stone-700 transition-colors">
               <svg className="w-5 h-5"><use href="#telegram"></use></svg>
             </a>
           </div>

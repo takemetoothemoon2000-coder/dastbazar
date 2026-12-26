@@ -206,10 +206,6 @@ export default function ProductForm({ initialValues, onSubmit, submitLabel }) {
         ارسال رایگان (توی فیلتر «فقط ارسال رایگان» فروشگاه نشون داده می‌شه)
       </label>
 
-      <p className="text-xs text-stone-400 dark:text-white/40">
-        «محصولات ویژه»ی صفحه اصلی دیگه دستی نیست — خودکار بر اساس بیشترین فروش و بالاترین امتیاز انتخاب می‌شه.
-      </p>
-
       <button
         type="submit"
         disabled={loading}
