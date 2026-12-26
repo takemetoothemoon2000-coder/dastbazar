@@ -31,8 +31,7 @@ export default function Footer() {
 
         <div>
           <div className="text-stone-200 mb-4">در ارتباط باشیم</div>
-          <p className="text-sm mb-2">طراحی شده توسط زهرا رئیس عبداللهی</p>
-          <p className="text-sm text-brand-400 mb-4">info@dastbazar.ir</p>
+          <p className="text-sm mb-4">طراحی شده توسط زهرا رئیس عبداللهی</p>
           <div className="flex gap-x-3">
             <a href="https://t.me/Zhrreisa" target="_blank" rel="noopener noreferrer" className="flex items-center hover:text-brand-400">
               <span dir="ltr">@Zhrreisa</span>
